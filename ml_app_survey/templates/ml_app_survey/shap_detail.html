@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHAP Force Plot 상세 분석</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        /* SHAP 그래프가 화면 너비를 초과하지 않도록 컨테이너 설정 */
+        .shap-output-container { overflow-x: auto; padding: 10px; border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 모델 예측 상세 분석 (Force Plot)</h1>
+        <p><strong>관측치 번호:</strong> {{ observation_index }}</p>
+        <p>그래프의 중앙 경계선은 모델의 **기저 예측값(Expected Value)**입니다.</p>
+        <ul>
+            <li>**빨간색**: 예측값을 높이는 요인 (스트레스 확률 증가)</li>
+            <li>**파란색**: 예측값을 낮추는 요인 (스트레스 확률 감소)</li>
+        </ul>
+
+        <div class="shap-output-container">
+            {{ shap_plot_html }}
+        </div>
+
+        <div style="margin-top: 30px;">
+            <a href="{% url 'survey' %}" style="
+                display: inline-block;
+                padding: 10px 20px;
+                background-color: #4CAF50;
+                color: white;
+                text-decoration: none;
+                border-radius: 4px;
+            ">← 설문 페이지로 돌아가기</a>
+        </div>
+    </div>
+</body>
+</html>
