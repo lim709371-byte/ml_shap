@@ -46,10 +46,10 @@ def survey_result_view(request):
         result_text = "스트레스 많음 😟"
         result_level_class = "level-moderate"
     elif prob_percent > 25:
-        result_text = "스트레스 보통 🙂"
+        result_text = "스트레스 적음 🙂"
         result_level_class = "level-high"
     else:
-        result_text = "스트레스 적음 😊"
+        result_text = "스트레스 거의 없음 😊"
         result_level_class = "level-very-high"
 
 
