@@ -1,0 +1,140 @@
+{% extends "ml_app_survey/base.html" %}
+{% block content %}
+
+<h2>직무 스트레스 자가 설문</h2>
+
+<!--
+==================================================
+🔥 수정된 부분: div에 스타일 추가
+==================================================
+-->
+<!-- 🎲 랜덤 선택 버튼 (form 밖에 있어야 정상 동작함) -->
+<div style="max-width: 900px; margin: auto; margin-bottom: 20px; text-align: right;">
+
+  <!--
+  ==================================================
+  🔥 수정된 부분: button 스타일에 position 추가
+  ==================================================
+  -->
+  <button type="button" id="randomFillBtn"
+    style="background:#d3d3d3; color:white; padding:12px 20px; border:none;
+           border-radius:10px; cursor:pointer; font-size:18px;
+           position: relative; right: -300px;">
+    🎲 전체 문항 랜덤 선택
+  </button>
+  <!-- ================================================== -->
+
+</div>
+<!-- ================================================== -->
+
+
+<form id="surveyForm" method="post" action="{% url 'survey' %}">
+  {% csrf_token %}
+  {% for field in form %}
+    <div class="question">
+      <label class="label">{{ forloop.counter }}. {{ field.label }}</label>
+
+      <div class="options">
+        {% for choice in field.field.choices %}
+          <label class="option">
+            <input type="radio" name="{{ field.name }}" value="{{ choice.0 }}" required>
+            {{ choice.1 }}
+          </label>
+        {% endfor %}
+      </div>
+
+    </div>
+  {% endfor %}
+
+  <div class="warning" id="warning"></div>
+  <button type="submit" class="submit">제출하기</button>
+</form>
+
+
+<style>
+  html { scroll-behavior: smooth; }
+
+  /*
+  ==================================================
+  🔥 타이틀 수정
+  ==================================================
+  */
+  h2 {
+    font-size: 48px; /* <-- 여기서 글자 크기 조절 */
+    font-weight: 800;
+    color:#0047AB;
+    text-align: center;
+    margin-bottom: -10px;
+  }
+  /* ================================================== */
+
+
+  form {
+    background: white; padding: 20px; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    max-width: 900px; margin: auto;
+  }
+  .question { margin-bottom: 20px; scroll-margin-top: 100px; }
+  .label { font-weight: 700; margin-bottom: 10px; display: block; }
+  .options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .option {
+    background: #f3f3f3; padding: 8px 12px; border-radius: 8px;
+    border: 1px solid #ccc; cursor: pointer; transition: 0.2s;
+  }
+  .option.selected { background: #3b7f6a; color:white; border-color:#2e5b4d; }
+  .option:hover { background:#e0f0ea; }
+  .option input { display:none; }
+  .submit {
+    display:block; margin:40px auto 0; background:#333333; color:white;
+    border:none; padding:15px 280px; border-radius:8px; font-size:16px; cursor:pointer;
+  }
+</style>
+
+
+<script>
+// ===============================
+// 🎲 전체 문항 랜덤 자동 선택 기능
+// ===============================
+document.getElementById("randomFillBtn").addEventListener("click", function () {
+
+    const questions = document.querySelectorAll(".question");
+
+    questions.forEach(q => {
+        const choices = q.querySelectorAll("input[type='radio']");
+        if (choices.length > 0) {
+
+            // 1~5 중 랜덤 선택
+            const randomChoice = choices[Math.floor(Math.random() * choices.length)];
+
+            randomChoice.checked = true;
+
+            // 스타일 적용
+            q.querySelectorAll(".option").forEach(opt => opt.classList.remove("selected"));
+            randomChoice.closest(".option").classList.add("selected");
+        }
+    });
+
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+});
+
+
+// ===============================
+// 선택 시 강조 표시 유지 기능
+// ===============================
+document.addEventListener("DOMContentLoaded", () => {
+    const radios = document.querySelectorAll('input[type="radio"]');
+
+    radios.forEach(radio => {
+        radio.addEventListener('change', e => {
+            const group = e.target.name;
+            document.querySelectorAll(`input[name="${group}"]`).forEach(r => {
+                r.closest('.option').classList.remove('selected');
+            });
+            e.target.closest('.option').classList.add('selected');
+        });
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "ml_app_survey/base.html" %}
+{% block content %}
+
+<!-- 결과 페이지의 CSS 디자인만 수정 -->
+<style>
+    /*
+    ==================================================
+    디자인 수정 체크포인트
+    ==================================================
+    */
+
+    /* --- [1] 버튼 영역: 모션 유지 (변경 없음) --- */
+    .button-area {
+        text-align: center;
+        margin-top: 40px;
+    }
+    .go-back, .go-main {
+        display: inline-block;
+        padding: 12px 28px;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 10px;
+        margin: 8px;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .go-back {
+        background: #374151;
+        color: white;
+    }
+    .go-main {
+        background: #9CA3AF;
+        color: white;
+    }
+    .go-back:hover,
+    .go-main:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+    .go-back:active,
+    .go-main:active {
+        transform: translateY(2px);
+    }
+
+    /* --- [2] 결과 컨테이너: (변경 없음) --- */
+    .result-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 40px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        font-family: "Pretendard", sans-serif;
+    }
+    .result-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #1C2833;
+        margin-bottom: 20px;
+    }
+
+    /* ==================================================
+    🔥 [3] 확률 카드: 4단계 색상 변경 (요청사항 반영)
+    ==================================================
+    */
+    .prob-card {
+        color: white;
+        padding: 25px;
+        border-radius: 14px;
+        margin-bottom: 35px;
+        text-align: center;
+        /* 그라데이션 및 그림자 공통 속성 */
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 🔴 진한 빨강 (스트레스 적음, prob < 25%) */
+    .level-low {
+        background: linear-gradient(135deg, #E74C3C, #EC7063);
+        box-shadow: 0 8px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    /* 🔴 연한 빨강 (스트레스 보통, prob 25~50%) */
+    .level-moderate {
+        background: linear-gradient(135deg, #F1948A, #C0392B );
+        box-shadow: 0 8px 15px rgba(26, 79, 127, 0.4);
+    }
+
+    /* 🔵 진한 파랑 (스트레스 많음, prob 50~75%) */
+    .level-high {
+        background: linear-gradient(135deg, #2A73AA, #1A4F7F);
+        box-shadow: 0 8px 15px rgba(236, 112, 99, 0.4);
+    }
+
+    /* 🔵 연한 파랑 (스트레스 아주 많음, prob >= 75%) */
+    .level-very-high {
+        background: linear-gradient(135deg, #5DADE2, #3498DB);
+        box-shadow: 0 8px 15px rgba(231, 76, 60, 0.4);
+    }
+
+    /* (이하 prob-card 내부 스타일은 변경 없음) */
+    .prob-card h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+    }
+    .prob-value {
+        font-size: 48px;
+        font-weight: 900;
+        margin-top: 10px;
+    }
+    .result-container > h3 {
+        font-size: 22px;
+        margin-top: 35px !important;
+    }
+
+    /* --- [4] 차트 박스 (변경 없음) --- */
+    .chart-box {
+        padding: 30px;
+        background: #FFFFFF;
+        border-radius: 14px;
+        box-shadow: none;
+        margin-bottom: 35px;
+    }
+    .btn-area { display: none; }
+    .back-btn { display: none; }
+
+</style>
+
+<div class="result-container">
+
+    <div class="result-title">직무 스트레스 분석 결과</div>
+
+    <!--
+    (HTML 본문은 변경 없음)
+    views.py에서 보낸 4단계 클래스(result_level_class)를 적용
+    -->
+    <div class="prob-card {{ result_level_class }}">
+        <h3>{{ result_text }}</h3>
+        <!-- (참고: 이 %는 '스트레스 높음' 확률입니다) -->
+        <div class="prob-value">{{ prob }}%</div>
+    </div>
+    <!-- 🔥 수정 끝 -->
+
+
+    <!-- (이하 SHAP 차트 및 버튼 영역은 변경 없음) -->
+    <h3 style="color:#2c3e50; font-weight:700; margin-bottom:10px;">상위 5개 영향 요인 (SHAP)</h3>
+
+    <div class="chart-box">
+        {% if shap_img %}
+        <img src="data:image/png;base64,{{ shap_img }}" width="100%" style="border-radius:12px;">
+        {% else %}
+        <p>⚠ SHAP Bar Chart 생성 실패</p>
+        {% endif %}
+    </div>
+
+    <div class="button-area">
+        <a href="{% url 'survey' %}" class="go-back">← 다시 설문하기</a>
+        <a href="/" class="go-main"> 메인으로 가기 </a>
+    </div>
+
+
+</div>
+
+{% endblock %}
