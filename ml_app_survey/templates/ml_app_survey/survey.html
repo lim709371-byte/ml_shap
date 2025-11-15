@@ -3,35 +3,19 @@
 
 <h2>직무 스트레스 자가 설문</h2>
 
-<!--
-==================================================
-🔥 수정된 부분: div에 스타일 추가
-==================================================
--->
-<!-- 🎲 랜덤 선택 버튼 (form 밖에 있어야 정상 동작함) -->
 <div style="max-width: 900px; margin: auto; margin-bottom: 20px; text-align: right;">
 
-  <!--
-  ==================================================
-  🔥 수정된 부분: button 스타일에 position 추가
-  ==================================================
-  -->
   <button type="button" id="randomFillBtn"
     style="background:#d3d3d3; color:white; padding:12px 20px; border:none;
            border-radius:10px; cursor:pointer; font-size:18px;
            position: relative; right: -300px;">
     🎲 전체 문항 랜덤 선택
   </button>
-  <!-- ================================================== -->
-
-</div>
-<!-- ================================================== -->
-
-
+  </div>
 <form id="surveyForm" method="post" action="{% url 'survey' %}">
   {% csrf_token %}
   {% for field in form %}
-    <div class="question">
+    <div class="question" id="question-{{ forloop.counter }}">
       <label class="label">{{ forloop.counter }}. {{ field.label }}</label>
 
       <div class="options">
@@ -46,17 +30,19 @@
     </div>
   {% endfor %}
 
-  <div class="warning" id="warning"></div>
+  <div class="warning" id="warning" style="color: red; font-weight: bold; margin-top: 15px; text-align: center;"></div>
+
   <button type="submit" class="submit">제출하기</button>
 </form>
 
 
 <style>
+
   html { scroll-behavior: smooth; }
 
   /*
   ==================================================
-  🔥 타이틀 수정
+  🔥 타이틀 수정 (기존 유지)
   ==================================================
   */
   h2 {
@@ -74,7 +60,8 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     max-width: 900px; margin: auto;
   }
-  .question { margin-bottom: 20px; scroll-margin-top: 100px; }
+  /* 🔥 수정: 스크롤 마진 조정 */
+  .question { margin-bottom: 20px; scroll-margin-top: 50px; }
   .label { font-weight: 700; margin-bottom: 10px; display: block; }
   .options { display: flex; flex-wrap: wrap; gap: 10px; }
   .option {
@@ -104,7 +91,8 @@ document.getElementById("randomFillBtn").addEventListener("click", function () {
         if (choices.length > 0) {
 
             // 1~5 중 랜덤 선택
-            const randomChoice = choices[Math.floor(Math.random() * choices.length)];
+            const randomIndex = Math.floor(Math.random() * choices.length);
+            const randomChoice = choices[randomIndex];
 
             randomChoice.checked = true;
 
@@ -114,13 +102,16 @@ document.getElementById("randomFillBtn").addEventListener("click", function () {
         }
     });
 
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    // 랜덤 선택 완료 후 페이지 맨 아래로 부드럽게 이동
+    setTimeout(() => {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }, 100);
 
 });
 
 
 // ===============================
-// 선택 시 강조 표시 유지 기능
+// 🔥 선택 시 강조 표시 유지 및 다음 문항으로 자동 스크롤 기능
 // ===============================
 document.addEventListener("DOMContentLoaded", () => {
     const radios = document.querySelectorAll('input[type="radio"]');
@@ -128,12 +119,80 @@ document.addEventListener("DOMContentLoaded", () => {
     radios.forEach(radio => {
         radio.addEventListener('change', e => {
             const group = e.target.name;
+            const currentQuestion = e.target.closest('.question');
+
+            // 1. 강조 표시 업데이트
             document.querySelectorAll(`input[name="${group}"]`).forEach(r => {
                 r.closest('.option').classList.remove('selected');
             });
             e.target.closest('.option').classList.add('selected');
+
+            // 2. 자동 스크롤 로직: 다음 문항으로 이동 (화면 중앙)
+            const currentQuestionId = currentQuestion.id;
+            const currentNumberMatch = currentQuestionId.match(/\d+/);
+
+            if (currentNumberMatch) {
+                const currentNumber = parseInt(currentNumberMatch[0], 10);
+                const nextNumber = currentNumber + 1;
+                const nextQuestion = document.getElementById(`question-${nextNumber}`);
+
+                if (nextQuestion) {
+                    // 다음 문항의 중앙으로 부드럽게 스크롤
+                    nextQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    // 마지막 문항일 경우, 제출 버튼 쪽으로 스크롤
+                    const submitButton = document.querySelector('.submit');
+                    if (submitButton) {
+                        submitButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            }
         });
     });
+});
+
+
+// ===============================
+// 🔥 제출 시 미입력 문항으로 자동 스크롤 기능 (유효성 검사)
+// ===============================
+document.getElementById('surveyForm').addEventListener('submit', function (e) {
+    const questions = document.querySelectorAll('.question');
+    const warningDiv = document.getElementById('warning');
+    let firstUnansweredQuestion = null;
+
+    // 미입력 문항 확인
+    for (let i = 0; i < questions.length; i++) {
+        const radioInput = questions[i].querySelector('input[type="radio"]');
+        if (!radioInput) continue;
+
+        const fieldName = radioInput.name;
+        const isAnswered = this.querySelector(`input[name="${fieldName}"]:checked`);
+
+        if (!isAnswered) {
+            e.preventDefault(); // 제출 방지
+            firstUnansweredQuestion = questions[i];
+            break;
+        }
+    }
+
+    if (firstUnansweredQuestion) {
+        // 미입력 문항이 있을 경우: 해당 문항으로 스크롤하고 경고 표시
+        warningDiv.textContent = "⚠️ 모든 문항에 응답해 주세요.";
+
+        // 🔥 수정/적용된 부분: 미응답 문항을 화면 상단으로 이동 (위에서 아래로 읽기 시작하는 위치)
+        firstUnansweredQuestion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        const label = firstUnansweredQuestion.querySelector('.label');
+        label.style.color = 'red';
+        setTimeout(() => {
+            label.style.color = '';
+        }, 3000);
+
+    } else {
+        // 미입력 문항이 없을 경우: 제출 진행 및 스크롤
+        warningDiv.textContent = "";
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
 });
 </script>
 
