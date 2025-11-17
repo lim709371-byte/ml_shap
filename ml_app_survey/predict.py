@@ -10,6 +10,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")  # 서버(헤드리스)에서 이미지 생성 가능하게 함
 import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
 
 # 🔥 한글 폰트 설정
 plt.rcParams['font.family'] = 'Malgun Gothic'
@@ -102,8 +103,22 @@ def getPrediction(*user_values):
         # ------------------------------------------------
         # 🔥 바 차트 생성
         # ------------------------------------------------
-        plt.figure(figsize=(11, 3.5))
-        plt.barh(top_features, top_values, color="#A03432")
+        plt.figure(figsize=(11, 4.0))
+
+        # 💡 [그라데이션 추가 시작] --------------------------------------------------
+        # 사용할 색상 맵(Colormap)을 선택합니다.
+        # 'Reds', 'Oranges', 'YlOrRd', 'viridis', 'plasma' 등 다양하게 시도해보세요.
+        # 'Reds'는 빨간색 계열의 그라데이션입니다.
+        cmap = plt.cm.get_cmap('Reds', len(top_values))  # Top 5 개수에 맞춰 색상 추출
+        colors = [cmap(i) for i in range(len(top_values))]
+        colors.reverse()  # SHAP 값이 높은 막대가 더 진한 색상이 되도록 색상 순서 뒤집기
+
+        # plt.barh()에 계산된 색상 리스트를 전달합니다.
+        plt.barh(top_features, top_values, color=colors)
+        # 💡 [그라데이션 추가 끝] ----------------------------------------------------
+
+
+        #plt.barh(top_features, top_values, color="#C0392B")
 
         # 📊 기여율 계산
         total_shap_sum = sum(top_values)

@@ -40,7 +40,7 @@ def survey_result_view(request):
 
     # 🔥 4단계 분류 로직 ('스트레스 낮음' 확률(prob_percent) 기준)
     if prob_percent > 75:
-        result_text = "스트레스 아주많음 🚨"
+        result_text = "스트레스 아주 많음 🚨"
         result_level_class = "level-low"  # CSS 클래스
     elif prob_percent > 50:
         result_text = "스트레스 많음 😟"

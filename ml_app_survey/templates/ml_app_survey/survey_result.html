@@ -1,7 +1,6 @@
 {% extends "ml_app_survey/base.html" %}
 {% block content %}
 
-<!-- 결과 페이지의 CSS 디자인만 수정 -->
 <style>
     /*
     ==================================================
@@ -9,46 +8,25 @@
     ==================================================
     */
 
-    /* --- [1] 버튼 영역: 모션 유지 (변경 없음) --- */
+    /* --- [1] 버튼 영역 (변경 없음) --- */
     .button-area {
         text-align: center;
         margin-top: 40px;
     }
-    .go-back, .go-main {
-        display: inline-block;
-        padding: 12px 28px;
-        font-size: 16px;
-        font-weight: 600;
-        text-decoration: none;
-        border-radius: 10px;
-        margin: 8px;
-        transition: all 0.25s ease;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    .go-back {
-        background: #374151;
-        color: white;
-    }
-    .go-main {
-        background: #9CA3AF;
-        color: white;
-    }
-    .go-back:hover,
-    .go-main:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-    }
-    .go-back:active,
-    .go-main:active {
-        transform: translateY(2px);
-    }
+    /* ... (이하 go-back, go-main 스타일 생략) ... */
+    .go-back, .go-main { display: inline-block; padding: 12px 28px; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 10px; margin: 8px; transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .go-back { background: #374151; color: white; }
+    .go-main { background: #9CA3AF; color: white; }
+    .go-back:hover, .go-main:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+    .go-back:active, .go-main:active { transform: translateY(2px); }
 
-    /* --- [2] 결과 컨테이너: (변경 없음) --- */
+
+    /* --- [2] 결과 컨테이너 (변경 없음) --- */
     .result-container {
         max-width: 900px;
         margin: 30px auto;
         padding: 40px;
-        background: #ffffff;
+        background: #fefaf5;
         border-radius: 16px;
         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
         font-family: "Pretendard", sans-serif;
@@ -56,63 +34,91 @@
     .result-title {
         font-size: 32px;
         font-weight: 800;
-        color: #003366;
+        color: #333;
         margin-bottom: 20px;
         text-align: center;
     }
 
     /* ==================================================
-    🔥 [3] 확률 카드: 4단계 색상 변경 (요청사항 반영)
+    🔥 [3] (수정) 3-Grid 분리 레이아웃
     ==================================================
     */
-    .prob-card {
-        color: white;
+
+    /* 3개 카드를 감싸는 Grid 컨테이너 */
+    .result-grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* 반응형 3단 그리드 */
+        gap: 20px; /* 박스 사이 여백 */
+        margin-bottom: 35px;
+    }
+
+    /* 분리된 개별 카드 공통 스타일 */
+    .grid-card {
         padding: 25px;
         border-radius: 14px;
-        margin-bottom: 35px;
         text-align: center;
-        /* 그라데이션 및 그림자 공통 속성 */
-        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05); /* 그림자 약하게 */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
 
-    /* 🔴 진한 빨강 (스트레스 적음, prob < 25%) */
-    .level-low {
-        background: linear-gradient(135deg, #E74C3C, #922B21);
-        box-shadow: 0 8px 15px rgba(52, 152, 219, 0.4);
-    }
 
-    /* 🔴 연한 빨강 (스트레스 보통, prob 25~50%) */
-    .level-moderate {
-        background: linear-gradient(135deg, #F1948A, #C0392B );
-        box-shadow: 0 8px 15px rgba(26, 79, 127, 0.4);
-    }
-
-    /* 🔵 진한 파랑 (스트레스 많음, prob 50~75%) */
-    .level-high {
-        background: linear-gradient(135deg, #2A73AA, #1A4F7F);
-        box-shadow: 0 8px 15px rgba(236, 112, 99, 0.4);
-    }
-
-    /* 🔵 연한 파랑 (스트레스 아주 많음, prob >= 75%) */
-    .level-very-high {
-        background: linear-gradient(135deg, #5DADE2, #3498DB);
-        box-shadow: 0 8px 15px rgba(231, 76, 60, 0.4);
-    }
-
-    /* (이하 prob-card 내부 스타일은 변경 없음) */
-    .prob-card h3 {
+   /* 개별 카드 제목 스타일 */
+    .grid-card h3 {
+        /* 💡 [수정] 이 부분을 추가하면 제목이 사라집니다. */
+        display: none;
         margin: 0;
-        font-size: 20px;
-        font-weight: 900;
+        font-size: 25px; /* 제목 크기 */
+        font-weight: 700;
+        color: #555; /* 제목 색상 */
+        margin-bottom: 15px;
+    }
+
+    /* --- 카드 1: 스트레스 상태 (기존 색상 활용) --- */
+    .status-card {
+        color: white; /* 내부는 흰색 텍스트 */
+    }
+    .status-card h3 {
+        color: white; /* 제목도 흰색 */
+    }
+    .status-text {
+        font-size: 32px; /* 확률 숫자보다 약간 작게 */
+        font-weight: 800;
+        margin-top: 10px;
+    }
+
+    /* 기존 색상 클래스 적용 */
+    .status-card.level-low { background: linear-gradient(135deg, #E74C3C, #922B21); }
+    .status-card.level-moderate { background: linear-gradient(135deg, #F1948A, #C0392B ); }
+    .status-card.level-high { background: linear-gradient(135deg, #2A73AA, #1A4F7F); }
+    .status-card.level-very-high { background: linear-gradient(135deg, #5DADE2, #3498DB); }
+
+    /* --- 카드 2: 게이지 차트 (흰색 배경) --- */
+    .gauge-card {
+        background: #ffffff;
+    }
+    .gauge-card img {
+        width: 100%;
+        max-width: 200px; /* 게이지가 너무 커지지 않게 */
+        margin: -10px auto 0 auto; /* 게이지 여백 조절 */
+    }
+
+    /* --- 카드 3: 높음 확률 (흰색 배경) --- */
+    .prob-card-split {
+        background: #ffffff;
     }
     .prob-value {
         font-size: 48px;
         font-weight: 900;
         margin-top: 10px;
+        /* 스트레스 높음 확률 색상 (기존 색상 중 하나 활용) */
+        color: #C0392B;
     }
-    .result-container > h3 {
-        font-size: 22px;
-        margin-top: 35px !important;
+
+    /* 기존 .prob-card 스타일은 더 이상 사용되지 않음 */
+    .prob-card {
+        display: none;
     }
 
     /* --- [4] 차트 박스 (변경 없음) --- */
@@ -130,22 +136,23 @@
 
 <div class="result-container">
 
-    <div class="result-title">직무 스트레스 분석 결과</div>
+    <div class="result-title">직무 스트레스 예측 진단</div>
 
-    <!--
-    (HTML 본문은 변경 없음)
-    views.py에서 보낸 4단계 클래스(result_level_class)를 적용
-    -->
-    <div class="prob-card {{ result_level_class }}">
-        <h3>{{ result_text }}</h3>
-        <!-- (참고: 이 %는 '스트레스 높음' 확률입니다) -->
-        <div class="prob-value">{{ prob }}%</div>
+    <div class="result-grid-container">
+
+        <div class="grid-card status-card {{ result_level_class }}">
+            <h3>현재 스트레스 상태</h3>
+            <div class="status-text">{{ result_text }}</div>
+        </div>
+
+
+        <div class="grid-card prob-card-split">
+            <h3>스트레스 높음 확률</h3>
+            <div class="prob-value">{{ prob }}%</div>
+        </div>
+
     </div>
-    <!-- 🔥 수정 끝 -->
-
-
-    <!-- (이하 SHAP 차트 및 버튼 영역은 변경 없음) -->
-    <h3 style="color:#2c3e50; font-weight:700; margin-bottom:10px;">상위 5개 영향 요인 (SHAP)</h3>
+    <h3 style="color:#2c3e50; font-weight:700; margin-bottom:10px;">STRESS TOP 5 (SHAP)</h3>
 
     <div class="chart-box">
         {% if shap_img %}

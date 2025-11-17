@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>늘봄 Neulbom – See your Mind, Heal your Day</title>
+  <title>마음온 Neulbom – See your Mind, Heal your Day</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
   <style>
     body {
@@ -17,19 +17,41 @@
       border-radius: 24px;
       box-shadow: 0 12px 24px rgba(0,0,0,0.05);
       padding: 48px;
-      max-width: 720px;
+
+      /* 💡 [수정 1] 전체 박스 너비 1.5배 (720px -> 1080px) */
+      max-width: 1080px;
+
       margin: auto;
     }
-    h2 { font-size: 1.9rem; margin-bottom: 10px; font-weight: 700; }
+
+    /* 💡 [수정 2] 제목 글씨 1.5배 (1.9rem -> 2.85rem) */
+    h2 {
+      font-size: 2.85rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
     p { margin-bottom: 28px; color: #555; }
+
+    /* 💡 [수정 3] 버튼 스타일 1.5배 */
     .btn {
-      padding: 14px 22px;
-      border-radius: 14px;
+      /* padding: 14px 22px; -> 21px 33px */
+      padding: 21px 33px;
+
+      /* border-radius: 14px; -> 21px */
+      border-radius: 21px;
+
       border: none;
       font-weight: 700;
       cursor: pointer;
-      margin: 6px;
+
+      /* margin: 6px; -> 9px */
+      margin: 9px;
+
+      /* [글씨 크기 추가] (약 1.5배) */
+      font-size: 1.2rem;
     }
+
     .btn-primary { background: #3b7f6a; color: #fff; }
     .btn-soft { background: #e6f3ed; color: #3b7f6a; }
     .btn-ghost { background: #fff; color: #2a2a2a; border: 1px solid #ddd; }
@@ -41,9 +63,9 @@
     <p><strong style="color:#3b7f6a;">See your Mind, Heal your Day</strong></p>
 
     <div>
-      <a href="/survey/"><button class="btn btn-primary">늘이 스트레스 예측진단</button></a>
-      <a href="/diary/"><button class="btn btn-soft">봄이 감정일기</button></a>
-      <a href="/chatbot/"><button class="btn btn-ghost">마음이 공감봇</button></a>
+      <a href="/survey/"><button class="btn btn-primary">온설 스트레스 예측진단</button></a>
+      <a href="/diary/"><button class="btn btn-soft">온기 감정일기</button></a>
+      <a href="/chatbot/"><button class="btn btn-ghost">온화 공감봇</button></a>
     </div>
   </div>
 </body>
