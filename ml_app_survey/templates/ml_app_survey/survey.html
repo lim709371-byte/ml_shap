@@ -1,7 +1,10 @@
 {% extends "ml_app_survey/base.html" %}
-{% block content %}
+{% load static %} {% block content %}
 
-<h2>직무 스트레스 자가 설문</h2>
+<h2>
+  <img src="{% static 'images/onsol_character_transparent.png' %}" alt="온설" class="title-icon">
+  온설 직무 스트레스 예측 진단 설문
+</h2>
 
 <div style="max-width: 900px; margin: auto; margin-bottom: 20px; text-align: right;">
 
@@ -42,15 +45,23 @@
 
   /*
   ==================================================
-  🔥 타이틀 수정 (기존 유지)
-  ==================================================
-  */
+  🔥 타이틀 수정 (기존 유지 + flex 추가)
+  ================================================== */
   h2 {
     font-size: 48px; /* <-- 여기서 글자 크기 조절 */
     font-weight: 800;
     color:#003366;
     text-align: center;
     margin-bottom: -10px;
+    display: flex; /* ★ 추가: 이미지, 텍스트 가로 정렬 */
+    align-items: center; /* ★ 추가: 세로 중앙 정렬 */
+    justify-content: center; /* ★ 추가: 가로 중앙 정렬 */
+  }
+
+  /* ★★★ 새로 추가된 스타일 ★★★ */
+  .title-icon {
+    height: 100px; /* 이미지 높이 (조절 가능) */
+    margin-right: 15px; /* 이미지와 텍스트 사이 여백 */
   }
   /* ================================================== */
 

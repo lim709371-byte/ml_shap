@@ -1,5 +1,5 @@
 {% extends "ml_app_survey/base.html" %}
-{% block content %}
+{% load static %} {% block content %}
 
 <style>
     /*
@@ -132,11 +132,32 @@
     .btn-area { display: none; }
     .back-btn { display: none; }
 
+
+    /* ==================================================
+    ★ [5] (새로 추가) 차트 소제목 (이미지 + 텍스트)
+    ==================================================
+    */
+    .chart-title-area {
+        display: flex;
+        align-items: center; /* 세로 중앙 정렬 */
+        margin-bottom: 10px; /* 기존 h3의 margin-bottom 값을 여기로 이동 */
+    }
+    .title-icon-small {
+        height: 80px; /* 아이콘 높이 (조절 가능) */
+        margin-right: 10px; /* 이미지와 텍스트 사이 간격 */
+    }
+    .chart-title-text {
+        color: #2c3e50; /* 기존 h3의 인라인 스타일 적용 */
+        font-weight: 700; /* 기존 h3의 인라인 스타일 적용 */
+        margin: 0; /* h3의 기본 마진 제거 */
+        font-size: 22px; /* 제목 글꼴 크기 (조절 가능) */
+    }
+
 </style>
 
 <div class="result-container">
 
-    <div class="result-title">직무 스트레스 예측 진단</div>
+    <div class="result-title">온설 직무 스트레스 예측 진단 시각화</div>
 
     <div class="result-grid-container">
 
@@ -152,7 +173,12 @@
         </div>
 
     </div>
-    <h3 style="color:#2c3e50; font-weight:700; margin-bottom:10px;">STRESS TOP 5 (SHAP)</h3>
+
+    <div class="chart-title-area">
+        <img src="{% static 'images/onhwa_character_transparent_floodfill.png' %}" alt="온화" class="title-icon-small">
+        <h3 class="chart-title-text">STRESS TOP 5</h3>
+    </div>
+
 
     <div class="chart-box">
         {% if shap_img %}
